@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlacementPro | GD & PI Interactive Training Module</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#1e293b',
+              900: '#0f172a',
+              950: '#020617',
+            },
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth custom scrollbar and subtle UI transitions */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.28s ease-out forwards;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Accordion transition */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+      opacity: 0;
+    }
+    .accordion-item.open .accordion-content {
+      max-height: 600px;
+      opacity: 1;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+    .accordion-chevron {
+      transition: transform 0.25s ease;
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #0d9488;
+    }
+    /* Toast notification */
+    #toast {
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    /* Print styles for clean PDF / Printable Report export */
+    @media print {
+      header, aside, footer, .mobile-nav-bar, #registration-modal, #toast, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-report {
+        display: block !important;
+      }
+      #report-printable {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        margin: 0 !important;
+        padding: 20px !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Toast Notification Banner (No alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+    <svg class="w-4 h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    <span id="toast-msg">Progress saved!</span>
+  </div>
+
+  <!-- Student Registration Modal -->
+  <div id="registration-modal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 p-6 text-white">
+        <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-teal-300 bg-white/10 px-2.5 py-0.5 rounded-full mb-2">JSPM University, Pune</span>
+        <h2 class="text-xl font-extrabold tracking-tight">Student Registration</h2>
+        <p class="text-xs text-slate-300 mt-1">Enter your academic details to personalize your GD &amp; PI training report. Saved locally on your device.</p>
+      </div>
+      <form id="registration-form" class="p-6 space-y-4">
+        <div>
+          <label for="reg-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name <span class="text-rose-500">*</span></label>
+          <input id="reg-name" type="text" required placeholder="e.g., Aarav Deshmukh" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label for="reg-prn" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">PRN (Permanent Registration Number) <span class="text-rose-500">*</span></label>
+          <input id="reg-prn" type="text" required placeholder="e.g., 202401040012" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-program" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Program <span class="text-rose-500">*</span></label>
+            <select id="reg-program" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="">Select Program</option>
+              <option value="B.Tech">B.Tech</option>
+              <option value="BBA">BBA</option>
+              <option value="BCA">BCA</option>
+              <option value="MBA">MBA</option>
+              <option value="MCA">MCA</option>
+              <option value="B.Sc">B.Sc</option>
+              <option value="M.Sc">M.Sc</option>
+              <option value="B.A.">B.A.</option>
+              <option value="M.A.">M.A.</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="reg-semester" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Semester <span class="text-rose-500">*</span></label>
+            <select id="reg-semester" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="">Select Semester</option>
+              <option value="Semester I">Semester I</option>
+              <option value="Semester II">Semester II</option>
+              <option value="Semester III">Semester III</option>
+              <option value="Semester IV">Semester IV</option>
+              <option value="Semester V">Semester V</option>
+              <option value="Semester VI">Semester VI</option>
+              <option value="Semester VII">Semester VII</option>
+              <option value="Semester VIII">Semester VIII</option>
+            </select>
+          </div>
+        </div>
+        <div id="reg-custom-program-wrap" class="hidden">
+          <label for="reg-custom-program" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Specify Program <span class="text-rose-500">*</span></label>
+          <input id="reg-custom-program" type="text" placeholder="e.g., B.Pharm, M.Tech" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="reg-cancel-btn" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">Cancel</button>
+          <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-bold transition shadow-sm">Save &amp; Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" aria-label="Toggle navigation" class="lg:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-blue-600 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">PlacementPro</h1>
+          <p class="text-[11px] text-slate-400 font-medium mt-0.5 hidden sm:block">JSPM University, Pune • GD & PI Module</p>
+        </div>
+      </div>
+
+      <!-- Header Progress Bar -->
+      <div class="flex items-center gap-4">
+        <div class="hidden sm:flex items-center gap-3 bg-slate-800/80 border border-slate-700/80 rounded-full px-4 py-1.5">
+          <span class="text-xs font-medium text-slate-300">Overall Readiness</span>
+          <div class="w-24 h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-teal-400 to-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <span id="header-progress-text" class="text-xs font-bold text-teal-400 w-9 text-right">0%</span>
+        </div>
+        <button id="reset-progress-btn" title="Reset Progress" class="p-2 rounded-lg text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition text-xs font-medium flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span class="hidden md:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-64 shrink-0 gap-2">
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3 sticky top-24">
+        <p class="px-3 pt-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Training Modules</p>
+        <nav class="space-y-1" aria-label="Module Navigation">
+          <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left bg-brand-900 text-white shadow-sm">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            <span>Overview Dashboard</span>
+          </button>
+          <button data-tab="gd" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Group Discussion</span>
+            </span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700">GD</span>
+          </button>
+          <button data-tab="pi" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              <span>Personal Interview</span>
+            </span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">PI</span>
+          </button>
+          <button data-tab="quiz" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Readiness Quiz</span>
+            </span>
+            <span id="sidebar-quiz-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">5 Qs</span>
+          </button>
+          <button data-tab="report" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left">
+            <span class="flex items-center gap-3">
+              <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span>Performance Report</span>
+            </span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">PDF</span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Study Tip Card -->
+        <div class="mt-4 mx-1 p-3.5 rounded-xl bg-gradient-to-br from-slate-900 to-brand-900 text-white">
+          <div class="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            Daily Placement Tip
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed">In both GD and PI, structure beats volume. Speak with clarity, back claims with examples, and actively listen.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Tab Bar (Visible on small screens) -->
+    <div class="mobile-nav-bar flex lg:hidden gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+      <button data-tab="dashboard" class="mobile-nav-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-brand-900 text-white shadow-sm">Overview</button>
+      <button data-tab="gd" class="mobile-nav-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Group Discussion</button>
+      <button data-tab="pi" class="mobile-nav-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Personal Interview</button>
+      <button data-tab="quiz" class="mobile-nav-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Readiness Quiz</button>
+      <button data-tab="report" class="mobile-nav-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700">Report</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0">
+
+      <!-- ==================== TAB 1: DASHBOARD ==================== -->
+      <section id="tab-dashboard" class="tab-panel active space-y-6">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-md relative overflow-hidden">
+          <div class="absolute right-0 top-0 -mr-10 -mt-10 w-48 h-48 rounded-full bg-teal-500/15 blur-2xl pointer-events-none"></div>
+          <div class="relative z-10 max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-teal-300 mb-3">
+              Campus Placement Series • JSPM University, Pune
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Campus Placement Training Module: Group Discussion & Personal Interview</h2>
+            <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
+              An interactive training workspace designed for university students to practice structured speaking, evaluate readiness, and build winning interview stories.
+            </p>
+            <!-- Project Head Attribution Badge -->
+            <div class="mt-4 inline-flex items-center gap-3 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm">
+              <div class="w-9 h-9 rounded-full bg-teal-500/20 border border-teal-400/40 flex items-center justify-center text-teal-300 font-bold text-sm shrink-0">
+                RA
+              </div>
+              <div class="text-left">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Project Head</p>
+                <p class="text-sm font-bold text-white leading-tight">Dr. Rashmi Achmare</p>
+                <p class="text-xs text-slate-300">Associate Professor, Department of English, JSPM University, Pune</p>
+              </div>
+            </div>
+            <div class="mt-5 flex flex-wrap gap-3">
+              <button onclick="switchTab('gd')" class="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm transition shadow-sm flex items-center gap-2">
+                <span>Launch GD Studio</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+              <button onclick="switchTab('pi')" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition">
+                Practice PI Questions
+              </button>
+              <button onclick="switchTab('report')" class="px-5 py-2.5 rounded-xl bg-amber-400/90 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <span>Download Report</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registered Student Profile Badge -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-brand-900 text-white flex items-center justify-center font-bold text-sm shrink-0" id="student-avatar">ST</div>
+            <div>
+              <p class="text-sm font-bold text-slate-900" id="dash-student-name">Student Not Registered</p>
+              <p class="text-xs text-slate-500" id="dash-student-meta">PRN: — • Program: — • Semester: —</p>
+            </div>
+          </div>
+          <button id="edit-student-btn" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Edit Details
+          </button>
+        </div>
+
+        <!-- Progress Tracker Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Your Training Progress</h3>
+              <p class="text-xs text-slate-500">Complete GD tips, PI etiquette checklist, and the readiness quiz to reach 100%.</p>
+            </div>
+            <span id="dash-progress-pct" class="text-2xl font-extrabold text-brand-900">0%</span>
+          </div>
+          <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+            <div id="dash-progress-bar" class="h-full bg-gradient-to-r from-brand-800 via-teal-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">GD Topics</p>
+              <p class="text-xl font-bold text-slate-900 mt-0.5">12 <span class="text-xs font-medium text-teal-600">Curated</span></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">PI Flashcards</p>
+              <p class="text-xl font-bold text-slate-900 mt-0.5">12 <span class="text-xs font-medium text-amber-600">Q&A</span></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Tips Reviewed</p>
+              <p class="text-xl font-bold text-slate-900 mt-0.5"><span id="stat-tips-read">0</span><span class="text-xs font-medium text-slate-400"> / 4</span></p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Quiz Score</p>
+              <p class="text-xl font-bold text-slate-900 mt-0.5"><span id="stat-quiz-score">—</span><span class="text-xs font-medium text-slate-400"> / 5</span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Launch Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- GD Quick Launch -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-6 flex flex-col justify-between group">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-800 transition">Group Discussion (GD) Module</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Explore Initiation, Body & Conclusion strategies, generate live topics with a built-in countdown timer, and score yourself with the 5-criteria rubric.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Topic Generator</span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Live Timer</span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Self-Rubric</span>
+              </div>
+            </div>
+            <button onclick="switchTab('gd')" class="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-brand-900 text-white text-sm font-semibold transition">
+              Open GD Module →
+            </button>
+          </div>
+
+          <!-- PI Quick Launch -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition p-6 flex flex-col justify-between group">
+            <div>
+              <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+              </div>
+              <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-800 transition">Personal Interview (PI) Module</h3>
+              <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Practice HR, Behavioral, and Technical questions using interactive flashcards, draft polished answers in the STAR Builder, and check off etiquette essentials.
+              </p>
+              <div class="mt-4 flex flex-wrap gap-2">
+                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Q&A Flashcards</span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">STAR Builder</span>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Etiquette Checklist</span>
+              </div>
+            </div>
+            <button onclick="switchTab('pi')" class="mt-6 w-full py-2.5 rounded-xl bg-slate-900 hover:bg-brand-900 text-white text-sm font-semibold transition">
+              Open PI Module →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: GROUP DISCUSSION (GD) ==================== -->
+      <section id="tab-gd" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Module 01</span>
+            <h2 class="text-2xl font-bold text-slate-900">Group Discussion Studio</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">Read strategies, run timed practice rounds, and evaluate your performance.</p>
+        </div>
+
+        <!-- 2A: Structured Tips Accordions -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-slate-900">Structured GD Strategies & Tips</h3>
+            <span class="text-xs font-medium text-slate-500">Click each phase to expand & mark read</span>
+          </div>
+          <div class="space-y-3" id="gd-accordions">
+            <!-- Accordion 1: Initiation -->
+            <div class="accordion-item border border-slate-200 rounded-xl overflow-hidden" data-tip="init">
+              <button class="accordion-trigger w-full flex items-center justify-between px-4 py-3.5 bg-slate-50 hover:bg-slate-100 transition text-left">
+                <span class="flex items-center gap-3 font-semibold text-sm text-slate-900">
+                  <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+                  Initiation (Opening Strong)
+                  <span class="tip-badge hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Reviewed</span>
+                </span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content bg-white">
+                <div class="p-4 text-sm text-slate-600 space-y-2 border-t border-slate-100">
+                  <p>Initiate <strong>only</strong> if you have a clear, structured opening line. A strong start sets the agenda and demonstrates leadership.</p>
+                  <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                    <li>Define the key terms in the topic concisely.</li>
+                    <li>State a relevant fact, quote, or recent context.</li>
+                    <li>Outline 2–3 dimensions the group should discuss (e.g., social, economic, ethical).</li>
+                  </ul>
+                  <p class="text-xs bg-teal-50 text-teal-800 p-2.5 rounded-lg border border-teal-100"><strong>Sample Opener:</strong> "Good morning everyone. Today's topic touches on both innovation and ethics. Let's first define what it means for Indian students, then examine its benefits and potential risks."</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion 2: Body -->
+            <div class="accordion-item border border-slate-200 rounded-xl overflow-hidden" data-tip="body">
+              <button class="accordion-trigger w-full flex items-center justify-between px-4 py-3.5 bg-slate-50 hover:bg-slate-100 transition text-left">
+                <span class="flex items-center gap-3 font-semibold text-sm text-slate-900">
+                  <span class="w-6 h-6 rounded-full bg-brand-800 text-white text-xs font-bold flex items-center justify-center">2</span>
+                  Body of the Discussion (Quality Contributions)
+                  <span class="tip-badge hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Reviewed</span>
+                </span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content bg-white">
+                <div class="p-4 text-sm text-slate-600 space-y-2 border-t border-slate-100">
+                  <p>Aim for <strong>3–4 impactful entries</strong> of 30–45 seconds each rather than speaking continuously.</p>
+                  <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                    <li><strong>Build on others:</strong> "Adding to what Priya mentioned about tier-2 cities..."</li>
+                    <li><strong>Use PREP framework:</strong> Point → Reason → Example → Point.</li>
+                    <li><strong>Bring balance:</strong> If the group is stuck on one side, politely introduce the counter-perspective.</li>
+                    <li><strong>Include quiet peers:</strong> "We haven't heard from you yet—what's your take?"</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion 3: Conclusion -->
+            <div class="accordion-item border border-slate-200 rounded-xl overflow-hidden" data-tip="conc">
+              <button class="accordion-trigger w-full flex items-center justify-between px-4 py-3.5 bg-slate-50 hover:bg-slate-100 transition text-left">
+                <span class="flex items-center gap-3 font-semibold text-sm text-slate-900">
+                  <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                  Conclusion (Summarizing Neutrally)
+                  <span class="tip-badge hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Reviewed</span>
+                </span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content bg-white">
+                <div class="p-4 text-sm text-slate-600 space-y-2 border-t border-slate-100">
+                  <p>When summarizing, do <strong>not</strong> introduce brand-new arguments or force your own opinion as the group's decision.</p>
+                  <ul class="list-disc pl-5 space-y-1 text-slate-700">
+                    <li>Recap 2 key points raised <em>for</em> the motion and 2 points <em>against</em>.</li>
+                    <li>State the common ground or balanced takeaway the group converged upon.</li>
+                    <li>Keep it crisp: 30–40 seconds is ideal.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Accordion 4: Do's & Don'ts -->
+            <div class="accordion-item border border-slate-200 rounded-xl overflow-hidden" data-tip="dodont">
+              <button class="accordion-trigger w-full flex items-center justify-between px-4 py-3.5 bg-slate-50 hover:bg-slate-100 transition text-left">
+                <span class="flex items-center gap-3 font-semibold text-sm text-slate-900">
+                  <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">4</span>
+                  Essential Do's & Don'ts
+                  <span class="tip-badge hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Reviewed</span>
+                </span>
+                <svg class="accordion-chevron w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="accordion-content bg-white">
+                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-slate-100 text-sm">
+                  <div class="bg-teal-50/60 border border-teal-100 rounded-xl p-3.5">
+                    <h4 class="font-bold text-teal-800 mb-2">Do's</h4>
+                    <ul class="space-y-1.5 text-slate-700 text-xs">
+                      <li>✓ Maintain eye contact with the whole group, not just the evaluator.</li>
+                      <li>✓ Jot down quick keywords while others speak.</li>
+                      <li>✓ Use open, calm hand gestures and sit upright.</li>
+                      <li>✓ Disagree with the <em>idea</em>, never the <em>person</em>.</li>
+                    </ul>
+                  </div>
+                  <div class="bg-rose-50/60 border border-rose-100 rounded-xl p-3.5">
+                    <h4 class="font-bold text-rose-800 mb-2">Don'ts</h4>
+                    <ul class="space-y-1.5 text-slate-700 text-xs">
+                      <li>✗ Never point fingers or bang on the table.</li>
+                      <li>✗ Avoid turning the GD into a one-on-one debate.</li>
+                      <li>✗ Don't interrupt mid-sentence or shout to be heard.</li>
+                      <li>✗ Don't fabricate statistics—stick to credible reasoning.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2B: Interactive Topic Generator + Countdown Timer -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Topic Generator (2 cols) -->
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h3 class="text-base font-bold text-slate-900">GD Topic Generator</h3>
+                <div class="flex flex-wrap gap-1.5" id="gd-cat-filters">
+                  <button data-cat="All" class="gd-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-brand-900 text-white">All</button>
+                  <button data-cat="Current Affairs" class="gd-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Current Affairs</button>
+                  <button data-cat="Business/Tech" class="gd-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Business/Tech</button>
+                  <button data-cat="Social" class="gd-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Social</button>
+                  <button data-cat="Abstract" class="gd-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Abstract</button>
+                </div>
+              </div>
+
+              <!-- Generated Topic Display -->
+              <div class="p-5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <span id="gd-topic-category" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 text-teal-800 mb-2">Business/Tech</span>
+                <h4 id="gd-topic-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                  Will Artificial Intelligence replace entry-level jobs or create better ones?
+                </h4>
+              </div>
+
+              <!-- Key Points For & Against -->
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" id="gd-topic-points">
+                <div class="p-3.5 rounded-xl bg-teal-50/50 border border-teal-100">
+                  <p class="text-xs font-bold text-teal-800 uppercase tracking-wider mb-1.5">Points For / Opportunity</p>
+                  <ul id="gd-points-for" class="text-xs text-slate-700 space-y-1 list-disc pl-4"></ul>
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-100">
+                  <p class="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1.5">Points Against / Risk</p>
+                  <ul id="gd-points-against" class="text-xs text-slate-700 space-y-1 list-disc pl-4"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2">
+              <button id="gd-new-topic-btn" class="px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-sm font-semibold transition flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Generate Random Topic
+              </button>
+              <button id="gd-toggle-points-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                Hide Hints
+              </button>
+            </div>
+          </div>
+
+          <!-- Countdown Timer (1 col) -->
+          <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-bold">Practice Timer</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Simulate real campus GD pressure.</p>
+
+              <!-- Mode Presets -->
+              <div class="grid grid-cols-2 gap-2 mt-4">
+                <button data-seconds="120" class="timer-preset py-1.5 rounded-lg text-xs font-semibold bg-teal-500 text-slate-950">2m Prep</button>
+                <button data-seconds="600" class="timer-preset py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">10m GD</button>
+                <button data-seconds="90" class="timer-preset py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">90s Speak</button>
+                <button data-seconds="300" class="timer-preset py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">5m Sprint</button>
+              </div>
+
+              <!-- Clock Display -->
+              <div class="my-7 text-center">
+                <div id="timer-display" class="text-5xl font-extrabold tracking-tight font-mono text-white">02:00</div>
+                <p id="timer-status" class="text-xs text-teal-400 font-medium mt-2">Ready to start</p>
+              </div>
+            </div>
+
+            <div class="flex gap-2">
+              <button id="timer-start-btn" class="flex-1 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition">Start</button>
+              <button id="timer-pause-btn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition hidden">Pause</button>
+              <button id="timer-reset-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2C: Self-Assessment Evaluation Rubric -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">GD Self-Assessment Rubric</h3>
+              <p class="text-xs text-slate-500">Rate your mock GD performance from 1 (Needs Work) to 5 (Excellent).</p>
+            </div>
+            <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 px-4 py-2 rounded-xl">
+              <span class="text-xs font-semibold text-slate-500">Total Score:</span>
+              <span id="rubric-total" class="text-lg font-extrabold text-brand-900">15 / 25</span>
+              <span id="rubric-band" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Developing</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+            <div>
+              <div class="flex justify-between text-sm font-medium mb-1">
+                <span>Communication & Clarity</span>
+                <span class="font-bold text-teal-700" id="val-comm">3/5</span>
+              </div>
+              <input type="range" min="1" max="5" value="3" class="w-full rubric-slider" data-target="val-comm" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-medium mb-1">
+                <span>Content & Structure</span>
+                <span class="font-bold text-teal-700" id="val-cont">3/5</span>
+              </div>
+              <input type="range" min="1" max="5" value="3" class="w-full rubric-slider" data-target="val-cont" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-medium mb-1">
+                <span>Body Language & Posture</span>
+                <span class="font-bold text-teal-700" id="val-body">3/5</span>
+              </div>
+              <input type="range" min="1" max="5" value="3" class="w-full rubric-slider" data-target="val-body" />
+            </div>
+            <div>
+              <div class="flex justify-between text-sm font-medium mb-1">
+                <span>Leadership & Initiative</span>
+                <span class="font-bold text-teal-700" id="val-lead">3/5</span>
+              </div>
+              <input type="range" min="1" max="5" value="3" class="w-full rubric-slider" data-target="val-lead" />
+            </div>
+            <div class="md:col-span-2">
+              <div class="flex justify-between text-sm font-medium mb-1">
+                <span>Active Listening & Team Spirit</span>
+                <span class="font-bold text-teal-700" id="val-list">3/5</span>
+              </div>
+              <input type="range" min="1" max="5" value="3" class="w-full rubric-slider" data-target="val-list" />
+            </div>
+          </div>
+
+          <p id="rubric-feedback" class="mt-4 text-xs sm:text-sm p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700">
+            <strong>Feedback:</strong> Solid foundation. Focus on bringing concrete examples and actively inviting quieter peers to elevate your score.
+          </p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: PERSONAL INTERVIEW (PI) ==================== -->
+      <section id="tab-pi" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Module 02</span>
+            <h2 class="text-2xl font-bold text-slate-900">Personal Interview Workshop</h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">Practice Q&A flashcards, craft STAR stories, and verify etiquette.</p>
+        </div>
+
+        <!-- 3A: Q&A Flashcard Bank -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h3 class="text-base font-bold text-slate-900">Interactive Interview Q&A Bank</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-picat="All" class="pi-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-brand-900 text-white">All</button>
+              <button data-picat="HR" class="pi-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">HR</button>
+              <button data-picat="Behavioral" class="pi-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Behavioral</button>
+              <button data-picat="Situational" class="pi-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Technical/Situational</button>
+            </div>
+          </div>
+
+          <div id="pi-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamically rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 3B: STAR Method Builder -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">STAR Method Story Builder</h3>
+            <p class="text-xs text-slate-500">Draft a behavioral answer using Situation, Task, Action, and Result. Auto-saves locally.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- Inputs -->
+            <div class="space-y-3">
+              <div>
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">S — Situation</label>
+                <textarea id="star-s" rows="2" placeholder="Set the context (e.g., During our final-year hackathon, our backend API crashed 6 hours before submission...)" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">T — Task</label>
+                <textarea id="star-t" rows="2" placeholder="What was your specific responsibility? (e.g., As the integration lead, I had to restore endpoints without losing demo data...)" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">A — Action</label>
+                <textarea id="star-a" rows="2" placeholder="What exact steps did YOU take? (e.g., I isolated the faulty query, switched to a cached fallback, and coordinated testing...)" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-slate-700 uppercase tracking-wider">R — Result</label>
+                <textarea id="star-r" rows="2" placeholder="Quantify the outcome (e.g., We delivered on time, achieved 99% uptime during judging, and placed 2nd out of 40 teams.)" class="mt-1 w-full rounded-xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+              </div>
+              <div class="flex gap-2 pt-1">
+                <button id="star-copy-btn" class="px-4 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-semibold transition">Copy Story</button>
+                <button id="star-clear-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Clear</button>
+              </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="text-xs font-bold uppercase tracking-wider text-teal-700">Live Answer Preview</span>
+                  <span class="text-[11px] font-medium text-slate-400">~60–90 sec delivery</span>
+                </div>
+                <div id="star-preview" class="text-sm text-slate-700 leading-relaxed space-y-2.5">
+                  <p class="text-slate-400 italic">Start typing in the boxes on the left to preview your complete STAR interview answer here.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3C: Body Language, Dress Code & Etiquette Checklist -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Body Language, Dress Code & Etiquette Checklist</h3>
+              <p class="text-xs text-slate-500">Check off each item as you prepare. Updates your overall readiness score.</p>
+            </div>
+            <span id="checklist-count" class="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-700">0 / 8 Done</span>
+          </div>
+          <div id="pi-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- Dynamically rendered -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: READINESS QUIZ ==================== -->
+      <section id="tab-quiz" class="tab-panel space-y-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-700">Module 03</span>
+          <h2 class="text-2xl font-bold text-slate-900">GD & PI Readiness Quiz</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">Test your etiquette and strategy instincts with 5 scenario-based questions.</p>
+        </div>
+
+        <div id="quiz-container" class="space-y-4">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold text-slate-900" id="quiz-summary-title">Answer all 5 questions to calculate your score.</p>
+            <p class="text-xs text-slate-500" id="quiz-summary-sub">Instant explanations appear as soon as you select an option.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="quiz-score-pill" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-800 text-sm font-extrabold">0 / 5</span>
+            <button id="quiz-reset-btn" class="px-4 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-semibold transition">Retake Quiz</button>
+            <button onclick="switchTab('report')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition">View &amp; Download Report →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PERFORMANCE REPORT ==================== -->
+      <section id="tab-report" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Module Summary</span>
+            <h2 class="text-2xl font-bold text-slate-900">Completion &amp; Performance Report</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Export your GD &amp; PI training progress for submission or personal records.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="print-report-btn" class="px-4 py-2.5 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              Print / Save as PDF
+            </button>
+            <button id="download-html-report-btn" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-2 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download Report (.HTML)
+            </button>
+          </div>
+        </div>
+
+        <!-- Printable Report Sheet -->
+        <div id="report-printable" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-6">
+          <!-- Institution Header -->
+          <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900 tracking-tight">JSPM University, Pune</h3>
+              <p class="text-sm font-semibold text-teal-700">Department of English — Campus Placement Training Module (GD &amp; PI)</p>
+              <p class="text-xs text-slate-600 mt-0.5">Project Head: <strong>Dr. Rashmi Achmare</strong>, Associate Professor, Department of English, JSPM University, Pune</p>
+            </div>
+            <div class="sm:text-right text-xs text-slate-500">
+              <p class="font-bold text-slate-800 uppercase tracking-wider">Performance Report</p>
+              <p id="report-timestamp">Generated: —</p>
+            </div>
+          </div>
+
+          <!-- Student Details & Overall Completion -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2 p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 gap-3 text-sm">
+              <div><p class="text-[11px] font-bold text-slate-400 uppercase">Full Name</p><p class="font-bold text-slate-900" id="rep-name">—</p></div>
+              <div><p class="text-[11px] font-bold text-slate-400 uppercase">PRN</p><p class="font-bold text-slate-900" id="rep-prn">—</p></div>
+              <div><p class="text-[11px] font-bold text-slate-400 uppercase">Program</p><p class="font-semibold text-slate-800" id="rep-program">—</p></div>
+              <div><p class="text-[11px] font-bold text-slate-400 uppercase">Semester</p><p class="font-semibold text-slate-800" id="rep-semester">—</p></div>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900 text-white flex flex-col items-center justify-center text-center">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-teal-300">Overall Completion</p>
+              <p class="text-4xl font-extrabold mt-1" id="rep-overall-pct">0%</p>
+              <p class="text-xs text-slate-300 mt-1" id="rep-overall-label">In Progress</p>
+            </div>
+          </div>
+
+          <!-- GD Studio Summary -->
+          <div class="space-y-2">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5">1. Group Discussion (GD) Studio Summary</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <p><strong>GD Topics Viewed:</strong> <span id="rep-gd-topics">1</span></p>
+                <p><strong>Strategy Accordions Reviewed:</strong> <span id="rep-gd-tips">0 / 4</span></p>
+                <p><strong>Rubric Total Score:</strong> <span id="rep-rubric-total" class="font-bold text-brand-900">15 / 25</span> (<span id="rep-rubric-band">Developing</span>)</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="font-bold text-slate-800 mb-1.5">Self-Assessment Rubric Breakdown</p>
+                <ul class="space-y-1 text-xs text-slate-700" id="rep-rubric-list">
+                  <!-- Populated by JS -->
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- PI Workshop Summary -->
+          <div class="space-y-2">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5">2. Personal Interview (PI) Workshop Summary</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                <p><strong>PI Flashcards Reviewed:</strong> <span id="rep-pi-cards">0</span></p>
+                <p><strong>Etiquette Checklist Completed:</strong> <span id="rep-pi-checklist">0 / 8</span></p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                <p class="font-bold text-slate-800 mb-1">STAR Method Story Draft</p>
+                <div id="rep-star-draft" class="text-slate-600 space-y-1">No STAR draft saved yet.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Readiness Quiz Summary -->
+          <div class="space-y-2">
+            <h4 class="text-sm font-bold uppercase tracking-wider text-slate-900 border-b border-slate-200 pb-1.5">3. Readiness Quiz Performance</h4>
+            <div class="flex items-center justify-between text-sm bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-2">
+              <span><strong>Score:</strong> <span id="rep-quiz-score">0 / 5</span></span>
+              <span><strong>Percentage:</strong> <span id="rep-quiz-pct" class="font-bold text-teal-700">0%</span></span>
+            </div>
+            <div id="rep-quiz-breakdown" class="space-y-1.5 text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 text-center sm:text-left">
+      <span class="font-medium text-slate-700">Developed under the guidance of <strong class="text-slate-900">Dr. Rashmi Achmare</strong>, Project Head</span>
+      <span>Associate Professor, Department of English • JSPM University, Pune</span>
+    </div>
+  </footer>
+
+  <script>
+    // ==================== DATA ====================
+    const GD_TOPICS = [
+      {
+        cat: "Business/Tech",
+        title: "Will Artificial Intelligence replace entry-level jobs or create better ones?",
+        for: ["Automates repetitive coding/QA tasks, freeing juniors for creative problem-solving.", "Creates new roles in AI ops, prompt engineering, and data governance."],
+        against: ["Reduces traditional fresher hiring volume in IT services.", "Widens the skill gap for students without hands-on AI fluency."]
+      },
+      {
+        cat: "Business/Tech",
+        title: "Is Remote / Hybrid Work better for fresh graduates starting their careers?",
+        for: ["Saves commute time and enables access to global opportunities.", "Encourages self-discipline and asynchronous documentation skills."],
+        against: ["Limits informal mentorship and peer learning on the office floor.", "Can weaken team bonding and slow down onboarding."]
+      },
+      {
+        cat: "Current Affairs",
+        title: "Digital Payments in India: Are we ready for a completely cashless economy?",
+        for: ["UPI has dramatically increased financial inclusion and transparency.", "Lowers cash-handling costs and enables instant micro-transactions."],
+        against: ["Cyber fraud and phishing risks affect first-time digital users.", "Internet reliability and device literacy gaps persist in rural areas."]
+      },
+      {
+        cat: "Social",
+        title: "Should social media platforms require real-ID verification for all users?",
+        for: ["Reduces bots, scams, and cyberbullying accountability issues.", "Improves trust in online marketplaces and public discourse."],
+        against: ["Compromises user privacy and puts whistleblowers at risk.", "Creates data breach honey-pots if verification databases leak."]
+      },
+      {
+        cat: "Abstract",
+        title: "Smart Work vs. Hard Work: Which matters more in today's competitive market?",
+        for: ["Smart work leverages tools, prioritization, and systems for high impact.", "Prevents burnout while scaling output across teams."],
+        against: ["Without hard work and fundamentals, smart work lacks depth.", "True mastery requires sustained, disciplined effort."]
+      },
+      {
+        cat: "Current Affairs",
+        title: "Electric Vehicles (EVs) in India: Hype or Sustainable Reality?",
+        for: ["Rapidly falling battery costs and government subsidies accelerate adoption.", "Lower running cost and reduced urban air pollution."],
+        against: ["Charging infrastructure outside metros is still sparse.", "Coal-heavy power grids partially offset emissions benefits."]
+      },
+      {
+        cat: "Social",
+        title: "Does higher education prepare students adequately for industry expectations?",
+        for: ["Builds strong theoretical foundations, discipline, and peer networks.", "Accredited programs increasingly integrate internships and capstones."],
+        against: ["Syllabi lag behind fast-changing tech and workplace tools.", "Too little emphasis on communication, teamwork, and real projects."]
+      },
+      {
+        cat: "Abstract",
+        title: "Innovation thrives under constraints rather than abundance.",
+        for: ["Limited budgets force creative, frugal engineering solutions.", "Tight deadlines sharpen focus on core user problems."],
+        against: ["Deep R&D and breakthrough science require substantial funding.", "Extreme constraints can cause stress and short-term compromises."]
+      }
+    ];
+
+    const PI_QUESTIONS = [
+      {
+        cat: "HR",
+        q: "Tell me about yourself.",
+        tip: "Use the Present → Past → Future formula (60–90 seconds).",
+        ans: "I'm a final-year Computer Science student focused on full-stack web apps. Last semester I built an automated attendance tracker used by 120+ peers, cutting manual logging time by 40%. I'm now excited to bring my problem-solving mindset and React/Node skills to a collaborative engineering team."
+      },
+      {
+        cat: "HR",
+        q: "What is your biggest weakness?",
+        tip: "Pick a real, non-fatal weakness and emphasize the concrete fix you are applying.",
+        ans: "Early on, I struggled with delegating during group projects because I wanted every detail done my way. I learned to use shared task boards with clear acceptance criteria, which helped my team deliver our capstone two days early with higher quality."
+      },
+      {
+        cat: "HR",
+        q: "Why should we hire you over other candidates?",
+        tip: "Connect 2 core strengths directly to the job description with proof.",
+        ans: "Along with solid technical fundamentals, I bridge communication between developers and users. During my internship, I turned vague feedback into clear UI fixes that reduced support queries by 25%. I learn quickly and take ownership of outcomes."
+      },
+      {
+        cat: "Behavioral",
+        q: "Describe a time you resolved a conflict inside a team.",
+        tip: "Use the STAR method. Stay neutral and never blame teammates.",
+        ans: "Two teammates disagreed on database schema design before a deadline. I facilitated a 20-minute whiteboard session to list trade-offs objectively, ran a quick benchmark on query speed, and got consensus on a hybrid approach so we shipped on schedule."
+      },
+      {
+        cat: "Behavioral",
+        q: "Tell me about a failure and what you learned from it.",
+        tip: "Own the mistake completely and focus 70% of your answer on the lesson.",
+        ans: "In my second year, I submitted a hackathon project without testing edge cases on mobile screens, causing the demo to break. Since then, I always build a quick testing checklist and test on multiple viewports before any final presentation."
+      },
+      {
+        cat: "Situational",
+        q: "What would you do if you didn't know the answer to a technical question in an interview?",
+        tip: "Never bluff. Show your structured thinking process instead.",
+        ans: "I'd honestly state that I haven't worked with that exact concept yet, then reason through what I know from related topics and outline how I'd look it up or verify it in documentation."
+      },
+      {
+        cat: "Situational",
+        q: "How do you prioritize tasks when two deadlines collide?",
+        tip: "Mention impact, urgency, and proactive stakeholder communication.",
+        ans: "I assess which deliverable blocks others or carries higher impact, break both into smaller milestones, and communicate realistic ETAs early with my manager so expectations stay aligned."
+      },
+      {
+        cat: "HR",
+        q: "Where do you see yourself in 3 to 5 years?",
+        tip: "Show ambition tied to learning and growth within the company.",
+        ans: "In the next few years, I aim to become a strong individual contributor who can design scalable modules end-to-end, while mentoring newer interns and deepening my domain expertise."
+      }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      "Formal, neat, well-ironed attire suited to the company culture",
+      "Arrive / join the video call 10–15 minutes early",
+      "Maintain natural eye contact & a genuine, calm smile",
+      "Keep 2–3 printed copies of your resume (or PDF open for online)",
+      "Sit upright with open posture; avoid fidgeting or crossing arms tightly",
+      "Research the company's products, recent news, and role description",
+      "Prepare 2 thoughtful questions to ask the interviewer at the end",
+      "Silence your phone completely before entering the interview room"
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: "What is the BEST way to enter an ongoing Group Discussion where everyone is speaking rapidly?",
+        opts: [
+          "Raise your voice louder than others until they stop.",
+          "Wait for a brief pause, make eye contact, and politely build on the previous point.",
+          "Tap the table lightly to request silence.",
+          "Stay completely silent until the evaluator calls your name."
+        ],
+        ans: 1,
+        exp: "Politely entering during a pause and building on a peer's point shows confidence, active listening, and respect."
+      },
+      {
+        q: "When summarizing/concluding a Group Discussion, you should:",
+        opts: [
+          "Introduce a brand-new strong argument to stand out.",
+          "Declare that your personal opinion won the discussion.",
+          "Neutrally recap the key points from both sides and state the common takeaway.",
+          "Read out every participant's name and grade them."
+        ],
+        ans: 2,
+        exp: "A strong conclusion is neutral, concise, and reflects the collective viewpoints raised during the GD."
+      },
+      {
+        q: "In a behavioral interview, what does the 'A' in the STAR method stand for?",
+        opts: ["Attitude", "Action", "Achievement", "Assessment"],
+        ans: 1,
+        exp: "STAR stands for Situation, Task, Action, Result. Always highlight the specific Action YOU took."
+      },
+      {
+        q: "How should you answer 'What is your biggest weakness?'",
+        opts: [
+          "Say 'I have no weaknesses at all.'",
+          "Say 'I'm a perfectionist who works too hard.'",
+          "Mention a real, manageable weakness and describe the steps you're taking to improve.",
+          "List a core skill required for the job and say you dislike it."
+        ],
+        ans: 2,
+        exp: "Self-awareness plus a concrete improvement plan shows maturity and coachability."
+      },
+      {
+        q: "When the interviewer asks 'Do you have any questions for us?', what is the smartest response?",
+        opts: [
+          "Say 'No, I think you covered everything.'",
+          "Ask about the team culture, onboarding expectations, or upcoming projects.",
+          "Immediately ask how many paid leaves you get.",
+          "Ask if you already got selected."
+        ],
+        ans: 1,
+        exp: "Thoughtful questions about the role and team demonstrate genuine interest and preparation."
+      }
+    ];
+
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'placementpro_state_v1';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    state.student = state.student || null;
+    state.tipsRead = state.tipsRead || [];
+    state.topicsViewed = state.topicsViewed || 1;
+    state.flashcardsViewed = state.flashcardsViewed || [];
+    state.checklist = state.checklist || [];
+    state.quizAnswers = state.quizAnswers || {};
+    state.star = state.star || { s: '', t: '', a: '', r: '' };
+    state.rubric = state.rubric || { comm: 3, cont: 3, body: 3, lead: 3, list: 3 };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateProgressUI();
+      if (typeof renderReport === 'function') renderReport();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        t.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.add('active');
+      if (tabId === 'report' && typeof renderReport === 'function') renderReport();
+
+      // Update desktop sidebar buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left bg-brand-900 text-white shadow-sm';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition text-left';
+        }
+      });
+
+      // Update mobile buttons
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'mobile-nav-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-brand-900 text-white shadow-sm';
+        } else {
+          btn.className = 'mobile-nav-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-700';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn, .mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Mobile sidebar toggle (simply toggles mobile menu visibility if tapped)
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('hidden');
+      sb.classList.toggle('flex');
+    });
+
+    // ==================== PROGRESS CALCULATION ====================
+    function updateProgressUI() {
+      const tipsCount = state.tipsRead.length; // out of 4
+      const checkCount = state.checklist.length; // out of 8
+      const quizCount = Object.keys(state.quizAnswers).length; // out of 5
+
+      // Total 17 tracked milestones
+      const totalDone = tipsCount + checkCount + quizCount;
+      const pct = Math.min(100, Math.round((totalDone / 17) * 100));
+
+      document.getElementById('header-progress-bar').style.width = pct + '%';
+      document.getElementById('header-progress-text').textContent = pct + '%';
+      document.getElementById('dash-progress-bar').style.width = pct + '%';
+      document.getElementById('dash-progress-pct').textContent = pct + '%';
+      document.getElementById('stat-tips-read').textContent = tipsCount;
+      document.getElementById('checklist-count').textContent = `${checkCount} / ${CHECKLIST_ITEMS.length} Done`;
+
+      // Quiz score calculation
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        if (state.quizAnswers[idx] === item.ans) score++;
+      });
+      if (quizCount > 0) {
+        document.getElementById('stat-quiz-score').textContent = score;
+        document.getElementById('sidebar-quiz-badge').textContent = `${score}/5`;
+      } else {
+        document.getElementById('stat-quiz-score').textContent = '—';
+        document.getElementById('sidebar-quiz-badge').textContent = '5 Qs';
+      }
+
+      // Sync accordion badges
+      document.querySelectorAll('.accordion-item').forEach(item => {
+        const badge = item.querySelector('.tip-badge');
+        if (state.tipsRead.includes(item.dataset.tip)) {
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      });
+    }
+
+    // ==================== GD ACCORDIONS ====================
+    document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.accordion-item');
+        const wasOpen = item.classList.contains('open');
+        item.classList.toggle('open');
+        if (!wasOpen) {
+          const tipId = item.dataset.tip;
+          if (!state.tipsRead.includes(tipId)) {
+            state.tipsRead.push(tipId);
+            saveState();
+          }
+        }
+      });
+    });
+
+    // ==================== GD TOPIC GENERATOR ====================
+    let activeGdCat = 'All';
+    let currentTopicIdx = 0;
+
+    function renderTopic(topic) {
+      document.getElementById('gd-topic-category').textContent = topic.cat;
+      document.getElementById('gd-topic-title').textContent = topic.title;
+      document.getElementById('gd-points-for').innerHTML = topic.for.map(p => `<li>${p}</li>`).join('');
+      document.getElementById('gd-points-against').innerHTML = topic.against.map(p => `<li>${p}</li>`).join('');
+    }
+
+    function pickRandomTopic() {
+      const pool = activeGdCat === 'All' ? GD_TOPICS : GD_TOPICS.filter(t => t.cat === activeGdCat);
+      const next = pool[Math.floor(Math.random() * pool.length)];
+      state.topicsViewed = (state.topicsViewed || 0) + 1;
+      saveState();
+      renderTopic(next);
+    }
+
+    document.querySelectorAll('.gd-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeGdCat = btn.dataset.cat;
+        document.querySelectorAll('.gd-cat-btn').forEach(b => {
+          b.className = 'gd-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        });
+        btn.className = 'gd-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-brand-900 text-white';
+        pickRandomTopic();
+      });
+    });
+
+    document.getElementById('gd-new-topic-btn').addEventListener('click', pickRandomTopic);
+    document.getElementById('gd-toggle-points-btn').addEventListener('click', function () {
+      const box = document.getElementById('gd-topic-points');
+      box.classList.toggle('hidden');
+      this.textContent = box.classList.contains('hidden') ? 'Show Hints' : 'Hide Hints';
+    });
+
+    renderTopic(GD_TOPICS[0]);
+
+    // ==================== COUNTDOWN TIMER ====================
+    let timerDuration = 120;
+    let timeLeft = 120;
+    let timerInterval = null;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = formatTime(timeLeft);
+    }
+
+    document.querySelectorAll('.timer-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerDuration = Number(btn.dataset.seconds);
+        timeLeft = timerDuration;
+        updateTimerUI();
+        document.getElementById('timer-status').textContent = 'Ready to start';
+        document.getElementById('timer-start-btn').classList.remove('hidden');
+        document.getElementById('timer-pause-btn').classList.add('hidden');
+        document.querySelectorAll('.timer-preset').forEach(b => {
+          b.className = 'timer-preset py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        });
+        btn.className = 'timer-preset py-1.5 rounded-lg text-xs font-semibold bg-teal-500 text-slate-950';
+      });
+    });
+
+    document.getElementById('timer-start-btn').addEventListener('click', () => {
+      if (timerInterval) return;
+      document.getElementById('timer-start-btn').classList.add('hidden');
+      document.getElementById('timer-pause-btn').classList.remove('hidden');
+      document.getElementById('timer-status').textContent = 'Running...';
+      timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+          timeLeft--;
+          updateTimerUI();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          document.getElementById('timer-status').textContent = 'Time is up!';
+          document.getElementById('timer-start-btn').classList.remove('hidden');
+          document.getElementById('timer-pause-btn').classList.add('hidden');
+          showToast('GD Timer finished!');
+        }
+      }, 1000);
+    });
+
+    document.getElementById('timer-pause-btn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-status').textContent = 'Paused';
+      document.getElementById('timer-start-btn').classList.remove('hidden');
+      document.getElementById('timer-pause-btn').classList.add('hidden');
+    });
+
+    document.getElementById('timer-reset-btn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timeLeft = timerDuration;
+      updateTimerUI();
+      document.getElementById('timer-status').textContent = 'Ready to start';
+      document.getElementById('timer-start-btn').classList.remove('hidden');
+      document.getElementById('timer-pause-btn').classList.add('hidden');
+    });
+
+    // ==================== GD SELF-ASSESSMENT RUBRIC ====================
+    function updateRubric() {
+      let total = 0;
+      const keys = ['comm', 'cont', 'body', 'lead', 'list'];
+      document.querySelectorAll('.rubric-slider').forEach((slider, idx) => {
+        const val = Number(slider.value);
+        total += val;
+        if (keys[idx]) state.rubric[keys[idx]] = val;
+        document.getElementById(slider.dataset.target).textContent = `${val}/5`;
+      });
+      document.getElementById('rubric-total').textContent = `${total} / 25`;
+      saveState();
+
+      const band = document.getElementById('rubric-band');
+      const fb = document.getElementById('rubric-feedback');
+      if (total >= 21) {
+        band.textContent = 'Placement Ready';
+        band.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800';
+        fb.innerHTML = '<strong>Feedback:</strong> Outstanding! You balance strong content, confident delivery, and genuine team spirit.';
+      } else if (total >= 15) {
+        band.textContent = 'Developing';
+        band.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        fb.innerHTML = '<strong>Feedback:</strong> Solid foundation. Focus on bringing concrete examples and actively inviting quieter peers to elevate your score.';
+      } else {
+        band.textContent = 'Needs Practice';
+        band.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800';
+        fb.innerHTML = '<strong>Feedback:</strong> Practice speaking for 60 seconds using the PREP framework and review the GD Do’s & Don’ts before your next mock round.';
+      }
+    }
+    document.querySelectorAll('.rubric-slider').forEach(s => s.addEventListener('input', updateRubric));
+
+    // ==================== PI FLASHCARDS ====================
+    let activePiCat = 'All';
+    function renderPiCards() {
+      const container = document.getElementById('pi-cards-container');
+      const list = activePiCat === 'All' ? PI_QUESTIONS : PI_QUESTIONS.filter(q => q.cat === activePiCat);
+      container.innerHTML = list.map((item, i) => `
+        <div class="border border-slate-200 rounded-xl p-4 flex flex-col justify-between bg-slate-50/40 hover:bg-white hover:shadow-sm transition">
+          <div>
+            <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${item.cat === 'HR' ? 'bg-blue-100 text-blue-800' : item.cat === 'Behavioral' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'} mb-2">${item.cat}</span>
+            <h4 class="text-sm font-bold text-slate-900 leading-snug">${item.q}</h4>
+            <p class="text-xs text-slate-500 mt-1.5"><strong>Tip:</strong> ${item.tip}</p>
+            <div class="pi-ans hidden mt-3 p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed">
+              <strong class="text-teal-700">Sample Answer:</strong> ${item.ans}
+            </div>
+          </div>
+          <button onclick="togglePiAns(this)" class="mt-3 self-start text-xs font-semibold text-brand-800 hover:text-brand-600 transition">
+            Show Sample Answer ↓
+          </button>
+        </div>
+      `).join('');
+    }
+    window.togglePiAns = function (btn) {
+      const ans = btn.previousElementSibling.querySelector('.pi-ans');
+      const qTitle = btn.previousElementSibling.querySelector('h4').textContent;
+      const isHidden = ans.classList.contains('hidden');
+      ans.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Hide Sample Answer ↑' : 'Show Sample Answer ↓';
+      if (isHidden && !state.flashcardsViewed.includes(qTitle)) {
+        state.flashcardsViewed.push(qTitle);
+        saveState();
+      }
+    };
+
+    document.querySelectorAll('.pi-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activePiCat = btn.dataset.picat;
+        document.querySelectorAll('.pi-cat-btn').forEach(b => {
+          b.className = 'pi-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+        });
+        btn.className = 'pi-cat-btn px-3 py-1 rounded-lg text-xs font-semibold bg-brand-900 text-white';
+        renderPiCards();
+      });
+    });
+    renderPiCards();
+
+    // ==================== STAR BUILDER ====================
+    const starIds = ['s', 't', 'a', 'r'];
+    function renderStarPreview() {
+      const { s, t, a, r } = state.star;
+      const box = document.getElementById('star-preview');
+      if (!s && !t && !a && !r) {
+        box.innerHTML = '<p class="text-slate-400 italic">Start typing in the boxes on the left to preview your complete STAR interview answer here.</p>';
+        return;
+      }
+      box.innerHTML = `
+        ${s ? `<p><strong class="text-slate-900">Situation:</strong> ${s}</p>` : ''}
+        ${t ? `<p><strong class="text-slate-900">Task:</strong> ${t}</p>` : ''}
+        ${a ? `<p><strong class="text-slate-900">Action:</strong> ${a}</p>` : ''}
+        ${r ? `<p><strong class="text-teal-700">Result:</strong> ${r}</p>` : ''}
+      `;
+    }
+
+    starIds.forEach(k => {
+      const el = document.getElementById('star-' + k);
+      el.value = state.star[k] || '';
+      el.addEventListener('input', () => {
+        state.star[k] = el.value;
+        saveState();
+        renderStarPreview();
+      });
+    });
+    renderStarPreview();
+
+    document.getElementById('star-copy-btn').addEventListener('click', () => {
+      const { s, t, a, r } = state.star;
+      const text = `Situation: ${s}\nTask: ${t}\nAction: ${a}\nResult: ${r}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('STAR story copied to clipboard!');
+    });
+
+    document.getElementById('star-clear-btn').addEventListener('click', () => {
+      state.star = { s: '', t: '', a: '', r: '' };
+      starIds.forEach(k => document.getElementById('star-' + k).value = '');
+      saveState();
+      renderStarPreview();
+      showToast('STAR draft cleared.');
+    });
+
+    // ==================== PI CHECKLIST ====================
+    function renderChecklist() {
+      const container = document.getElementById('pi-checklist');
+      container.innerHTML = CHECKLIST_ITEMS.map((text, idx) => {
+        const checked = state.checklist.includes(idx);
+        return `
+          <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'bg-teal-50/60 border-teal-200' : 'bg-slate-50/50 border-slate-200'} cursor-pointer hover:border-teal-300 transition">
+            <input type="checkbox" data-idx="${idx}" ${checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-teal-600 shrink-0 checklist-box" />
+            <span class="text-xs sm:text-sm ${checked ? 'text-slate-900 font-medium line-through decoration-teal-500/60' : 'text-slate-700'}">${text}</span>
+          </label>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.checklist-box').forEach(box => {
+        box.addEventListener('change', () => {
+          const i = Number(box.dataset.idx);
+          if (box.checked) {
+            if (!state.checklist.includes(i)) state.checklist.push(i);
+          } else {
+            state.checklist = state.checklist.filter(x => x !== i);
+          }
+          saveState();
+          renderChecklist();
+        });
+      });
+    }
+    renderChecklist();
+
+    // ==================== READINESS QUIZ ====================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = QUIZ_QUESTIONS.map((qItem, qIdx) => {
+        const chosen = state.quizAnswers[qIdx];
+        const answered = chosen !== undefined;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Question ${qIdx + 1} of ${QUIZ_QUESTIONS.length}</p>
+            <h4 class="text-sm sm:text-base font-bold text-slate-900 mb-3">${qItem.q}</h4>
+            <div class="space-y-2">
+              ${qItem.opts.map((opt, oIdx) => {
+                let cls = 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800';
+                if (answered) {
+                  if (oIdx === qItem.ans) cls = 'border-teal-500 bg-teal-50 text-teal-900 font-semibold';
+                  else if (oIdx === chosen) cls = 'border-rose-400 bg-rose-50 text-rose-900';
+                  else cls = 'border-slate-200 bg-white text-slate-400';
+                }
+                return `
+                  <button onclick="selectQuizOption(${qIdx}, ${oIdx})" class="w-full text-left px-4 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${answered ? `<p class="mt-3 text-xs p-3 rounded-xl ${chosen === qItem.ans ? 'bg-teal-50 text-teal-800 border border-teal-100' : 'bg-amber-50 text-amber-800 border border-amber-100'}"><strong>${chosen === qItem.ans ? 'Correct!' : 'Good try!'}</strong> ${qItem.exp}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // Update summary footer
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, idx) => {
+        if (state.quizAnswers[idx] === item.ans) score++;
+      });
+      document.getElementById('quiz-score-pill').textContent = `${score} / ${QUIZ_QUESTIONS.length}`;
+      if (answeredCount === QUIZ_QUESTIONS.length) {
+        document.getElementById('quiz-summary-title').textContent = score >= 4 ? 'Excellent! You are GD & PI ready.' : 'Good effort! Review the explanations above.';
+        document.getElementById('quiz-summary-sub').textContent = `You scored ${score} out of ${QUIZ_QUESTIONS.length}.`;
+      } else {
+        document.getElementById('quiz-summary-title').textContent = `Answer all ${QUIZ_QUESTIONS.length} questions to calculate your score.`;
+        document.getElementById('quiz-summary-sub').textContent = `${answeredCount} of ${QUIZ_QUESTIONS.length} answered.`;
+      }
+    }
+
+    window.selectQuizOption = function (qIdx, oIdx) {
+      state.quizAnswers[qIdx] = oIdx;
+      saveState();
+      renderQuiz();
+    };
+
+    document.getElementById('quiz-reset-btn').addEventListener('click', () => {
+      state.quizAnswers = {};
+      saveState();
+      renderQuiz();
+      showToast('Quiz reset!');
+    });
+
+    // Global Reset Progress
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        student: state.student,
+        tipsRead: [],
+        topicsViewed: 1,
+        flashcardsViewed: [],
+        checklist: [],
+        quizAnswers: {},
+        star: { s: '', t: '', a: '', r: '' },
+        rubric: { comm: 3, cont: 3, body: 3, lead: 3, list: 3 }
+      };
+      starIds.forEach(k => document.getElementById('star-' + k).value = '');
+      renderStarPreview();
+      renderChecklist();
+      renderQuiz();
+      updateProgressUI();
+      renderReport();
+      showToast('All training progress cleared.');
+    });
+
+    // ==================== STUDENT REGISTRATION ====================
+    const regModal = document.getElementById('registration-modal');
+    const regForm = document.getElementById('registration-form');
+    const regProgram = document.getElementById('reg-program');
+    const regCustomWrap = document.getElementById('reg-custom-program-wrap');
+    const regCustomInput = document.getElementById('reg-custom-program');
+    const regCancelBtn = document.getElementById('reg-cancel-btn');
+
+    function openRegistrationModal(allowCancel = false) {
+      regModal.classList.remove('hidden');
+      regModal.classList.add('flex');
+      regCancelBtn.classList.toggle('hidden', !allowCancel);
+      if (state.student) {
+        document.getElementById('reg-name').value = state.student.name || '';
+        document.getElementById('reg-prn').value = state.student.prn || '';
+        document.getElementById('reg-semester').value = state.student.semester || '';
+        const presetOptions = Array.from(regProgram.options).map(o => o.value);
+        if (presetOptions.includes(state.student.program)) {
+          regProgram.value = state.student.program;
+          regCustomWrap.classList.add('hidden');
+        } else {
+          regProgram.value = 'Other';
+          regCustomWrap.classList.remove('hidden');
+          regCustomInput.value = state.student.program || '';
+        }
+      }
+    }
+
+    function closeRegistrationModal() {
+      regModal.classList.add('hidden');
+      regModal.classList.remove('flex');
+    }
+
+    function updateStudentBadge() {
+      if (!state.student) return;
+      const { name, prn, program, semester } = state.student;
+      const initials = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('student-avatar').textContent = initials || 'ST';
+      document.getElementById('dash-student-name').textContent = name;
+      document.getElementById('dash-student-meta').textContent = `PRN: ${prn} • Program: ${program} • ${semester}`;
+    }
+
+    regProgram.addEventListener('change', () => {
+      const isOther = regProgram.value === 'Other';
+      regCustomWrap.classList.toggle('hidden', !isOther);
+      regCustomInput.required = isOther;
+    });
+
+    regCancelBtn.addEventListener('click', closeRegistrationModal);
+    document.getElementById('edit-student-btn').addEventListener('click', () => openRegistrationModal(true));
+
+    regForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const prn = document.getElementById('reg-prn').value.trim();
+      const semester = document.getElementById('reg-semester').value;
+      const program = regProgram.value === 'Other' ? regCustomInput.value.trim() : regProgram.value;
+      if (!name || !prn || !program || !semester) return;
+      state.student = { name, prn, program, semester };
+      saveState();
+      updateStudentBadge();
+      closeRegistrationModal();
+      showToast(`Welcome, ${name}! Registration saved.`);
+    });
+
+    // ==================== PERFORMANCE REPORT & EXPORT ====================
+    function renderReport() {
+      const s = state.student || { name: 'Not Registered', prn: '—', program: '—', semester: '—' };
+      const now = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      document.getElementById('report-timestamp').textContent = `Generated: ${now}`;
+      document.getElementById('rep-name').textContent = s.name;
+      document.getElementById('rep-prn').textContent = s.prn;
+      document.getElementById('rep-program').textContent = s.program;
+      document.getElementById('rep-semester').textContent = s.semester;
+
+      const totalDone = state.tipsRead.length + state.checklist.length + Object.keys(state.quizAnswers).length;
+      const pct = Math.min(100, Math.round((totalDone / 17) * 100));
+      document.getElementById('rep-overall-pct').textContent = pct + '%';
+      document.getElementById('rep-overall-label').textContent = pct >= 85 ? 'Placement Ready' : pct >= 50 ? 'Good Progress' : 'In Progress';
+
+      // GD Summary
+      document.getElementById('rep-gd-topics').textContent = state.topicsViewed || 1;
+      document.getElementById('rep-gd-tips').textContent = `${state.tipsRead.length} / 4`;
+      const r = state.rubric || { comm: 3, cont: 3, body: 3, lead: 3, list: 3 };
+      const rTotal = r.comm + r.cont + r.body + r.lead + r.list;
+      document.getElementById('rep-rubric-total').textContent = `${rTotal} / 25`;
+      document.getElementById('rep-rubric-band').textContent = rTotal >= 21 ? 'Placement Ready' : rTotal >= 15 ? 'Developing' : 'Needs Practice';
+      document.getElementById('rep-rubric-list').innerHTML = `
+        <li>Communication &amp; Clarity: <strong>${r.comm}/5</strong></li>
+        <li>Content &amp; Structure: <strong>${r.cont}/5</strong></li>
+        <li>Body Language &amp; Posture: <strong>${r.body}/5</strong></li>
+        <li>Leadership &amp; Initiative: <strong>${r.lead}/5</strong></li>
+        <li>Active Listening &amp; Team Spirit: <strong>${r.list}/5</strong></li>
+      `;
+
+      // PI Summary
+      document.getElementById('rep-pi-cards').textContent = state.flashcardsViewed.length;
+      document.getElementById('rep-pi-checklist').textContent = `${state.checklist.length} / ${CHECKLIST_ITEMS.length}`;
+      const st = state.star || {};
+      const starEl = document.getElementById('rep-star-draft');
+      if (st.s || st.t || st.a || st.r) {
+        starEl.innerHTML = `
+          ${st.s ? `<p><strong>S:</strong> ${st.s}</p>` : ''}
+          ${st.t ? `<p><strong>T:</strong> ${st.t}</p>` : ''}
+          ${st.a ? `<p><strong>A:</strong> ${st.a}</p>` : ''}
+          ${st.r ? `<p><strong>R:</strong> ${st.r}</p>` : ''}
+        `;
+      } else {
+        starEl.textContent = 'No STAR draft saved yet.';
+      }
+
+      // Quiz Summary
+      let qScore = 0;
+      const breakdownHtml = QUIZ_QUESTIONS.map((item, idx) => {
+        const chosen = state.quizAnswers[idx];
+        const status = chosen === undefined ? 'Not Attempted' : chosen === item.ans ? 'Correct' : 'Incorrect';
+        if (chosen === item.ans) qScore++;
+        const badgeCls = status === 'Correct' ? 'text-teal-700 bg-teal-50 border-teal-200' : status === 'Incorrect' ? 'text-rose-700 bg-rose-50 border-rose-200' : 'text-slate-500 bg-slate-50 border-slate-200';
+        return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border ${badgeCls}">
+          <span class="truncate"><strong>Q${idx + 1}:</strong> ${item.q}</span>
+          <span class="font-bold shrink-0">${status}</span>
+        </div>`;
+      }).join('');
+      document.getElementById('rep-quiz-score').textContent = `${qScore} / ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('rep-quiz-pct').textContent = `${Math.round((qScore / QUIZ_QUESTIONS.length) * 100)}%`;
+      document.getElementById('rep-quiz-breakdown').innerHTML = breakdownHtml;
+    }
+
+    document.getElementById('print-report-btn').addEventListener('click', () => {
+      renderReport();
+      window.print();
+    });
+
+    document.getElementById('download-html-report-btn').addEventListener('click', () => {
+      renderReport();
+      const prnSafe = (state.student && state.student.prn ? state.student.prn : 'Student').replace(/[^a-zA-Z0-9_-]/g, '');
+      const reportBody = document.getElementById('report-printable').outerHTML;
+      const doc = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GD &amp; PI Report - ${prnSafe}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-50 p-6 sm:p-10 font-sans text-slate-800">
+  <div class="max-w-4xl mx-auto">${reportBody}</div>
+</body>
+</html>`;
+      const blob = new Blob([doc], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `GD_PI_Report_${prnSafe}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded GD_PI_Report_${prnSafe}.html`);
+    });
+
+    // Init
+    renderQuiz();
+    updateProgressUI();
+    updateStudentBadge();
+    renderReport();
+    if (!state.student) {
+      openRegistrationModal(false);
+    }
+  </script>
+</body>
+</html>
